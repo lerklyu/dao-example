@@ -13,13 +13,16 @@ import java.util.Optional;
 @Repository
 public interface PersonRepository extends JpaRepository<Person, PersonId> {
 
-    @Query("SELECT p FROM Person p WHERE LOWER(p.cityOfLiving) = LOWER(:city)")
+    @Query(value = "SELECT * FROM persons WHERE LOWER(city_of_living) = LOWER(:city)", nativeQuery = true)
     List<Person> findByCityOfLivingIgnoreCase(@Param("city") String city);
 
-    @Query("SELECT p FROM Person p WHERE p.id.age < :age ORDER BY p.id.age ASC")
+    @Query(value = "SELECT * FROM persons WHERE age < :age ORDER BY age ASC", nativeQuery = true)
     List<Person> findByIdAgeLessThanOrderByIdAgeAsc(@Param("age") int age);
 
-    @Query("SELECT p FROM Person p WHERE LOWER(p.id.name) = LOWER(:name) AND LOWER(p.id.surname) = LOWER(:surname)")
+    @Query(
+            value = "SELECT * FROM persons WHERE LOWER(name) = LOWER(:name) AND LOWER(surname) = LOWER(:surname)",
+            nativeQuery = true
+    )
     Optional<Person> findByIdNameIgnoreCaseAndIdSurnameIgnoreCase(
             @Param("name") String name,
             @Param("surname") String surname
