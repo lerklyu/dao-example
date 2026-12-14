@@ -1,6 +1,8 @@
 package ru.netology.jdbc.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import ru.netology.jdbc.entity.Person;
 import ru.netology.jdbc.entity.PersonId;
@@ -11,9 +13,15 @@ import java.util.Optional;
 @Repository
 public interface PersonRepository extends JpaRepository<Person, PersonId> {
 
-    List<Person> findByCityOfLivingIgnoreCase(String city);
+    @Query("SELECT p FROM Person p WHERE LOWER(p.cityOfLiving) = LOWER(:city)")
+    List<Person> findByCityOfLivingIgnoreCase(@Param("city") String city);
 
-    List<Person> findByIdAgeLessThanOrderByIdAgeAsc(int age);
+    @Query("SELECT p FROM Person p WHERE p.id.age < :age ORDER BY p.id.age ASC")
+    List<Person> findByIdAgeLessThanOrderByIdAgeAsc(@Param("age") int age);
 
-    Optional<Person> findByIdNameIgnoreCaseAndIdSurnameIgnoreCase(String name, String surname);
+    @Query("SELECT p FROM Person p WHERE LOWER(p.id.name) = LOWER(:name) AND LOWER(p.id.surname) = LOWER(:surname)")
+    Optional<Person> findByIdNameIgnoreCaseAndIdSurnameIgnoreCase(
+            @Param("name") String name,
+            @Param("surname") String surname
+    );
 }
