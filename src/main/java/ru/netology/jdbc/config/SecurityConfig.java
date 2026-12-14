@@ -3,6 +3,7 @@ package ru.netology.jdbc.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.userdetails.User;
@@ -15,6 +16,11 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity(
+        prePostEnabled = true, // @PreAuthorize, @PostAuthorize
+        securedEnabled = true, // @Secured
+        jsr250Enabled = true   // @RolesAllowed
+)
 public class SecurityConfig {
 
     @Bean
@@ -32,13 +38,31 @@ public class SecurityConfig {
 
     @Bean
     public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder) {
-        UserDetails user = User.builder()
-                .username("user")
-                .password(passwordEncoder.encode("password"))
-                .roles("USER")
+        UserDetails reader = User.builder()
+                .username("reader")
+                .password(passwordEncoder.encode("1234"))
+                .roles("READ")
                 .build();
 
-        return new InMemoryUserDetailsManager(user);
+        UserDetails writer = User.builder()
+                .username("writer")
+                .password(passwordEncoder.encode("1234"))
+                .roles("WRITE")
+                .build();
+
+        UserDetails deleter = User.builder()
+                .username("deleter")
+                .password(passwordEncoder.encode("1234"))
+                .roles("DELETE")
+                .build();
+
+        UserDetails admin = User.builder()
+                .username("admin")
+                .password(passwordEncoder.encode("1234"))
+                .roles("READ", "WRITE", "DELETE")
+                .build();
+
+        return new InMemoryUserDetailsManager(reader, writer, deleter, admin);
     }
 
     @Bean
